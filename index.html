@@ -4,14 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mensch ärgere dich nicht – bis 10 Spieler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4efe6;--card:#fffaf2;--ink:#2b2420;--mut:#7a6f66;--line:#d9cfc2;--field:#fffdf8;--acc:#c0392b}
-@media (prefers-color-scheme:dark){:root{--bg:#1b1916;--card:#26221e;--ink:#f3ede4;--mut:#a89d92;--line:#4a423a;--field:#332e29;--acc:#e5604f}}
+:root{--wood1:#6b3f1f;--wood2:#7c4a25;--wood3:#5a3318;--paper:#fbf3dc;--ink:#2a1a0e;--mut:#7a5c3e;--line:#d8c39a;--acc:#c62828;--felt:#1f5d3a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--ink);color:var(--bg);font-weight:650}
-button:disabled{opacity:.35;cursor:default}
-.wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+html{background:var(--wood3)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+ background:
+  repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),
+  repeating-linear-gradient(88deg,rgba(0,0,0,.08) 0 1px,transparent 1px 23px),
+  linear-gradient(180deg,var(--wood2),var(--wood1) 40%,var(--wood3));background-attachment:fixed}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 16px;font-weight:800;color:#fff;background:var(--acc);
+ box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:720px;margin:0 auto;padding:14px 12px 40px}
+.card{background:var(--paper);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -19,50 +28,48 @@ button:disabled{opacity:.35;cursor:default}
 <div class="wrap">
 
 <style>
-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-header h1{font-size:20px;margin:0;line-height:1.15;flex:1}
-header small{display:block;color:var(--mut);font-weight:400;font-size:13px}
-.logo{width:38px;height:38px;flex:none}
-#msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;min-height:44px}
+header{display:flex;align-items:center;gap:10px;margin:2px 2px 12px;color:#fff6e0}
+header h1{font:700 22px/1.1 Fredoka,Nunito,sans-serif;margin:0;flex:1;text-shadow:0 2px 0 rgba(0,0,0,.35);letter-spacing:.2px}
+header small{display:block;color:#e8cfa6;font:600 13px Nunito,sans-serif;text-shadow:none;margin-top:2px}
+.logo{width:42px;height:42px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+#msg{padding:11px 14px;margin-bottom:12px;min-height:46px;font-weight:700}
 </style>
 <header>
-  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="7" r="4" fill="#e53935"/><circle cx="33" cy="20" r="4" fill="#1e88e5"/><circle cx="20" cy="33" r="4" fill="#fdd835"/><circle cx="7" cy="20" r="4" fill="#43a047"/></svg>
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="#fff"/><circle cx="12" cy="12" r="3.6" fill="#c62828"/><circle cx="28" cy="12" r="3.6" fill="#c62828"/><circle cx="20" cy="20" r="3.6" fill="#c62828"/><circle cx="12" cy="28" r="3.6" fill="#c62828"/><circle cx="28" cy="28" r="3.6" fill="#c62828"/></svg>
   <h1>Mensch ärgere dich nicht<small>2 bis 10 Spieler · ein Link für alle</small></h1>
 </header>
-<div id="msg">Spiel wird geladen …</div>
+<div id="msg" class="card">Spiel wird geladen …</div>
 
 <style>
+#home{display:none;text-align:center;padding:22px 18px}
+#home p{color:var(--mut);margin-top:0}
+#newBtn{width:100%;padding:18px;font-size:20px;font-family:Fredoka,Nunito,sans-serif}
 #lobby{display:none}
-.namebox{display:flex;gap:8px;margin-bottom:12px}
-.namebox input{flex:1;min-width:0;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
-@media(min-width:560px){.seats{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.seat{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card);border:2px solid var(--line);color:var(--ink);text-align:left;font-weight:500;min-height:56px}
-.seat .dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-.seat b{display:block;font-size:14px}
-.seat span{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.seat .txt{min-width:0}
-.seat.mine{border-color:var(--ink)}
-.hint{color:var(--mut);font-size:14px;margin:4px 0 14px}
-#startBtn{width:100%;padding:16px;font-size:18px;background:var(--acc);color:#fff}
-</style>
-<style>
-#home{display:none;text-align:center;padding:20px 0}
-#home p{color:var(--mut)}
-#newBtn{width:100%;padding:18px;font-size:19px;background:var(--acc);color:#fff;margin-top:8px}
-.share{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.share{padding:14px;margin-bottom:14px}
 .share code{display:block;font-size:13px;word-break:break-all;margin:4px 0 10px;color:var(--mut)}
 .share .row{display:flex;gap:8px}
-.share .row>*{flex:1;text-align:center;text-decoration:none;border-radius:12px;padding:12px;font-weight:650}
+.share .row>*{flex:1;text-align:center;text-decoration:none;border-radius:14px;padding:12px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 .wa{background:#25d366;color:#fff}
-#copyBtn{background:var(--ink);color:var(--bg)}
+#copyBtn{background:#4e342e}
+.namebox{display:flex;margin-bottom:10px}
+.namebox input{flex:1;min-width:0;font:700 17px Nunito,sans-serif;padding:14px;border-radius:14px;border:0;background:var(--paper);color:var(--ink);box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+.hint{color:#f1dfc0;font-size:14px;margin:4px 2px 14px}
+.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(min-width:560px){.seats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.seat{display:flex;align-items:center;gap:8px;padding:10px;background:var(--paper);color:var(--ink);text-align:left;font-weight:600;min-height:62px;border:3px solid transparent}
+.seat svg{width:30px;height:40px;flex:none}
+.seat b{display:block;font-size:14px}
+.seat span{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .txt{min-width:0}
+.seat.mine{border-color:var(--ink)}
+#startBtn{width:100%;padding:17px;font-size:20px;font-family:Fredoka,Nunito,sans-serif}
 </style>
-<section id="home">
+<section id="home" class="card">
   <p>Erstelle ein Spiel und schick den Link per WhatsApp an alle, die mitspielen sollen. Bis zu 10 Spieler, jeder mit eigener Farbe.</p>
-  <button id="newBtn">Neues Spiel erstellen</button>
+  <button id="newBtn">🎲 Neues Spiel erstellen</button>
 </section>
 <section id="lobby">
-  <div class="share"><b>Link für deine Mitspieler</b><code id="shareUrl"></code>
+  <div class="share card"><b>Link für deine Mitspieler</b><code id="shareUrl"></code>
     <div class="row"><a class="wa" id="waBtn" href="#" target="_blank" rel="noopener">Per WhatsApp schicken</a><button id="copyBtn">Link kopieren</button></div></div>
   <div class="namebox"><input id="nameIn" maxlength="16" placeholder="Dein Name" autocomplete="off"></div>
   <p class="hint">Jeder gibt seinen Namen ein und tippt auf eine freie Farbe. Nochmal auf die eigene Farbe tippen heißt: wieder austreten.</p>
@@ -73,28 +80,33 @@ header small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 
 <style>
 #game{display:none}
-#board{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;touch-action:manipulation}
-.controls{display:flex;gap:10px;align-items:stretch;margin:12px 0}
-#rollBtn{flex:1;padding:16px;font-size:19px;background:var(--acc);color:#fff}
-.die{width:60px;height:60px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-size:30px;font-weight:800;flex:none}
-.die.roll{animation:shake .45s}
-@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.08)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+.table{padding:8px;border-radius:24px;background:linear-gradient(145deg,#8d5a2e,#5a3318);box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.15)}
+#board{width:100%;height:auto;display:block;border-radius:18px;touch-action:manipulation}
+.controls{display:flex;gap:12px;align-items:center;margin:16px 0 12px}
+#rollBtn{flex:1;padding:17px;font-size:20px;font-family:Fredoka,Nunito,sans-serif}
+.die{width:66px;height:66px;border-radius:14px;background:linear-gradient(145deg,#fff,#e9e2d4);box-shadow:0 5px 0 #b9ad95,0 8px 14px rgba(0,0,0,.4);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;flex:none}
+.die i{width:12px;height:12px;border-radius:50%;background:#1c1c1c;place-self:center;visibility:hidden;box-shadow:inset 0 2px 2px rgba(255,255,255,.25)}
+.die i.on{visibility:visible}
+.die.roll{animation:tumble .6s ease-out}
+@keyframes tumble{0%{transform:rotate(0) scale(1)}30%{transform:rotate(200deg) scale(1.15)}70%{transform:rotate(330deg) scale(.95)}100%{transform:rotate(360deg) scale(1)}}
 #moves{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-#moves button{flex:1 1 140px;background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+#moves button{flex:1 1 140px;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .players{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
-.chip i{width:14px;height:14px;border-radius:50%;display:inline-block}
-.chip.cur{border:2px solid var(--ink);font-weight:700}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:var(--paper);font-size:14px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.chip svg{width:16px;height:22px}
+.chip.cur{outline:3px solid #ffd54f;outline-offset:1px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools button{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500;padding:9px 12px;font-size:14px}
-.tools button.arm{color:#fff;background:var(--acc);border-color:var(--acc)}
-.pulse{animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{stroke-width:9;opacity:.55}}
+.tools button{background:rgba(0,0,0,.25);color:#f1dfc0;font-weight:700;padding:9px 14px;font-size:14px;box-shadow:none}
+.tools button.arm{background:var(--acc);color:#fff}
+.hop{animation:hop .8s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-14%)}}
+.glow{animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
 </style>
 <section id="game">
-  <svg id="board" viewBox="-500 -500 1000 1000" role="img" aria-label="Spielbrett"></svg>
+  <div class="table"><svg id="board" viewBox="-500 -500 1000 1000" role="img" aria-label="Spielbrett"></svg></div>
   <div class="controls">
-    <div class="die" id="die">–</div>
+    <div class="die" id="die"></div>
     <button id="rollBtn" disabled>Würfeln</button>
   </div>
   <div id="moves"></div>
@@ -107,7 +119,6 @@ header small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 </div>
 <script>
 const COLORS=[["Rot","#e53935"],["Blau","#1e88e5"],["Gelb","#fbc02d"],["Grün","#43a047"],["Orange","#fb8c00"],["Lila","#8e24aa"],["Pink","#ec407a"],["Türkis","#00acc1"],["Braun","#795548"],["Schwarz","#37474f"]];
-const PIPS=["","⚀","⚁","⚂","⚃","⚄","⚅"];
 const $=id=>document.getElementById(id);
 const SVGNS="http://www.w3.org/2000/svg";
 let me=null, seats={}, G=null, loaded=false, busy=false, lastSeq=-1, lastDieSeq=-1;
@@ -191,54 +202,126 @@ armed($("resetBtn"),"Neues Spiel","Wirklich neu starten?",()=>send({type:"reset"
 
 /* ---------- Brett ---------- */
 function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);if(parent)parent.appendChild(e);return e}
+function shade(hex,f){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;
+  const t=f<0?0:255,p=Math.abs(f);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);
+  return "#"+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+// Spielfigur (Pöppel): Fuß auf y=0, nach oben gebaut, Höhe ca. 2.1*s
+function pawnShape(parent,c,s){
+  const id="pg"+c;
+  el("ellipse",{cx:s*.12,cy:s*.12,rx:s*.95,ry:s*.34,fill:"rgba(0,0,0,.35)"},parent);
+  el("ellipse",{cx:0,cy:0,rx:s*.86,ry:s*.3,fill:`url(#${id})`,stroke:shade(COLORS[c][1],-.45),"stroke-width":s*.06},parent);
+  el("path",{d:`M${-s*.72},${-s*.02} C${-s*.62},${-s*.6} ${-s*.22},${-s*.8} ${-s*.24},${-s*1.22} L${s*.24},${-s*1.22} C${s*.22},${-s*.8} ${s*.62},${-s*.6} ${s*.72},${-s*.02} Z`,
+    fill:`url(#${id})`,stroke:shade(COLORS[c][1],-.45),"stroke-width":s*.06},parent);
+  el("circle",{cx:0,cy:-s*1.52,r:s*.46,fill:`url(#${id}r)`,stroke:shade(COLORS[c][1],-.45),"stroke-width":s*.06},parent);
+}
+function defs(svg,cols){
+  const d=el("defs",{},svg);
+  const bg=el("radialGradient",{id:"boardBg",cx:"50%",cy:"45%",r:"60%"},d);
+  el("stop",{offset:"0%","stop-color":"#fff3c4"},bg);el("stop",{offset:"75%","stop-color":"#f6dc8a"},bg);el("stop",{offset:"100%","stop-color":"#e8c25e"},bg);
+  const fg=el("radialGradient",{id:"fieldBg",cx:"40%",cy:"35%",r:"70%"},d);
+  el("stop",{offset:"0%","stop-color":"#ffffff"},fg);el("stop",{offset:"100%","stop-color":"#ece4cf"},fg);
+  cols.forEach(c=>{const h=COLORS[c][1];
+    const lg=el("linearGradient",{id:"pg"+c,x1:"0",x2:"1",y1:"0",y2:"0"},d);
+    el("stop",{offset:"0%","stop-color":shade(h,-.25)},lg);el("stop",{offset:"38%","stop-color":shade(h,.35)},lg);el("stop",{offset:"100%","stop-color":shade(h,-.4)},lg);
+    const rg=el("radialGradient",{id:"pg"+c+"r",cx:"35%",cy:"30%",r:"70%"},d);
+    el("stop",{offset:"0%","stop-color":shade(h,.55)},rg);el("stop",{offset:"55%","stop-color":h},rg);el("stop",{offset:"100%","stop-color":shade(h,-.4)},rg);
+  });
+  const sh=el("filter",{id:"soft",x:"-20%",y:"-20%",width:"140%",height:"140%"},d);
+  el("feDropShadow",{dx:0,dy:2,stdDeviation:2,"flood-color":"#000","flood-opacity":.3},sh);
+}
 function geo(S){
-  const R=370, fr=Math.min(19,Math.PI*R/S.N*0.78);
+  const R=370, fr=Math.min(19,Math.PI*R/S.N*0.74);
   const ang=t=>-Math.PI/2+2*Math.PI*t/S.N;
   const pol=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
-  return {R,fr,
+  return {R,fr,ang,pol,
     track:t=>pol(R,ang(t)),
     goal:(i,q)=>{const a=ang(i*S.L-0.5);return pol(R-fr*2.6*(q+1)-8,a)},
-    home:(i,k)=>{const a=ang(i*S.L+Math.min(2.2,S.L/3)),[cx,cy]=pol(R+fr*3.4,a),s=fr*1.25;
+    homeC:i=>pol(R+fr*3.5,ang(i*S.L+Math.min(2.2,S.L/3))),
+    home:(i,k)=>{const a=ang(i*S.L+Math.min(2.2,S.L/3)),[cx,cy]=pol(R+fr*3.5,a),s=fr*1.25;
       const ox=[-1,1,-1,1][k]*s, oy=[-1,-1,1,1][k]*s;
       const ca=Math.cos(a),sa=Math.sin(a);return [cx+ox*ca-oy*sa,cy+ox*sa+oy*ca]},
     label:i=>pol(R-fr*2.6*5-30,ang(i*S.L-0.5))
   };
 }
+function dieFace(g,cx,cy,size,v){
+  el("rect",{x:cx-size/2+4,y:cy-size/2+7,width:size,height:size,rx:size*.2,fill:"rgba(0,0,0,.3)"},g);
+  el("rect",{x:cx-size/2,y:cy-size/2,width:size,height:size,rx:size*.2,fill:"#fffdf7",stroke:"#cbbd9f","stroke-width":3},g);
+  const P={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[v]||[];
+  const st=size*.29;
+  P.forEach(([x,y])=>el("circle",{cx:cx+(x-1)*st,cy:cy+(y-1)*st,r:size*.09,fill:"#1c1c1c"},g));
+}
 function drawBoard(){
   const svg=$("board"); svg.textContent="";
   const S=G, g=geo(S), fr=g.fr;
-  el("circle",{cx:0,cy:0,r:g.R,fill:"none",stroke:"var(--line)","stroke-width":fr*0.5},svg);
+  el("defs",{},svg);
+  // Brett
+  el("rect",{x:-500,y:-500,width:1000,height:1000,rx:36,fill:"url(#boardBg)"},svg);
+  el("rect",{x:-488,y:-488,width:976,height:976,rx:28,fill:"none",stroke:"#b8892f","stroke-width":4,"stroke-opacity":.5},svg);
+  // Heimfelder-Plaketten
+  S.order.forEach((c,i)=>{const [x,y]=g.homeC(i);
+    el("circle",{cx:x,cy:y,r:fr*2.75,fill:shade(COLORS[c][1],.55),stroke:COLORS[c][1],"stroke-width":4,filter:"url(#soft)"},svg)});
+  // Verbindungslinie der Laufbahn
+  el("circle",{cx:0,cy:0,r:g.R,fill:"none",stroke:"#3b2a1a","stroke-width":Math.max(3,fr*.18)},svg);
+  // Zielwege
+  S.order.forEach((c,i)=>{const [x1,y1]=g.track(i*S.L-1>=0?i*S.L-1:S.N-1),[x2,y2]=g.goal(i,3);
+    el("line",{x1:g.pol(g.R,g.ang(i*S.L-0.5))[0],y1:g.pol(g.R,g.ang(i*S.L-0.5))[1],x2,y2,stroke:shade(COLORS[c][1],-.2),"stroke-width":Math.max(3,fr*.18)},svg)});
   // Felder
   for(let t=0;t<S.N;t++){
-    const [x,y]=g.track(t); const i=Math.floor(t/S.L), isStart=t%S.L===0;
-    el("circle",{cx:x,cy:y,r:fr,fill:isStart?COLORS[S.order[i]][1]:"var(--field)",stroke:"var(--ink)","stroke-opacity":isStart?0:.35,"stroke-width":2},svg);
+    const [x,y]=g.track(t); const i=Math.floor(t/S.L), isStart=t%S.L===0, col=COLORS[S.order[i]][1];
+    el("circle",{cx:x,cy:y,r:fr,fill:isStart?col:"url(#fieldBg)",stroke:isStart?shade(col,-.4):"#3b2a1a","stroke-width":2.5,filter:"url(#soft)"},svg);
+    if(isStart){const a=g.ang(t);el("text",{x:x,y:y+1,"text-anchor":"middle","dominant-baseline":"middle","font-size":fr*.9,"font-weight":800,fill:"#fff","font-family":"Fredoka,Nunito,sans-serif"},svg).textContent="A"}
   }
   S.order.forEach((c,i)=>{
     const col=COLORS[c][1];
-    for(let q=0;q<4;q++){const [x,y]=g.goal(i,q);el("circle",{cx:x,cy:y,r:fr,fill:col,"fill-opacity":.28,stroke:col,"stroke-width":2.5},svg)}
-    for(let k=0;k<4;k++){const [x,y]=g.home(i,k);el("circle",{cx:x,cy:y,r:fr,fill:col,"fill-opacity":.18,stroke:col,"stroke-width":2.5},svg)}
-    const [lx,ly]=g.label(i); const tx=el("text",{x:lx,y:ly,"text-anchor":"middle","dominant-baseline":"middle","font-size":Math.max(15,Math.min(24,fr*1.3)),"font-weight":700,fill:col},svg);
-    tx.textContent=(S.names[c]||"").slice(0,8);
+    for(let q=0;q<4;q++){const [x,y]=g.goal(i,q);el("circle",{cx:x,cy:y,r:fr,fill:shade(col,.45),stroke:shade(col,-.3),"stroke-width":2.5,filter:"url(#soft)"},svg)}
+    for(let k=0;k<4;k++){const [x,y]=g.home(i,k);el("circle",{cx:x,cy:y,r:fr*.9,fill:"#fffaf0",stroke:shade(col,-.3),"stroke-width":2.5},svg)}
+    // Name am Heimfeld
+    const [hx,hy]=g.homeC(i); const nt=el("text",{x:hx,y:hy+fr*2.75+Math.max(13,fr*.9),"text-anchor":"middle","dominant-baseline":"middle","font-size":Math.max(14,Math.min(22,fr*1.1)),"font-weight":700,"font-family":"Fredoka,Nunito,sans-serif",fill:shade(col,-.4),stroke:"#fff3c4","stroke-width":4,"paint-order":"stroke"},svg);
+    nt.textContent=(S.names[c]||"").slice(0,9);
   });
-  // Mitte: Würfel
-  const curCol=S.phase==="play"?COLORS[S.order[S.cur]][1]:"var(--line)";
-  el("circle",{cx:0,cy:0,r:62,fill:"var(--field)",stroke:curCol,"stroke-width":10},svg);
-  const dt=el("text",{x:0,y:4,"text-anchor":"middle","dominant-baseline":"middle","font-size":64,"font-weight":800,fill:"var(--ink)"},svg);
-  dt.textContent=S.die||"?";
-  // Figuren
+  // Mitte: Schriftzug im Kreis + Würfel
+  const curCol=S.phase==="play"?COLORS[S.order[S.cur]][1]:"#b8892f";
+  const rText=Math.max(60,Math.min(118,g.R-fr*2.6*4-8-fr-44));
+  el("circle",{cx:0,cy:0,r:rText+22,fill:"rgba(255,255,255,.35)",stroke:curCol,"stroke-width":8},svg);
+  const pid="arcT";el("path",{id:pid,d:`M ${-rText},0 A ${rText},${rText} 0 1,1 ${rText},0 A ${rText},${rText} 0 1,1 ${-rText},0`,fill:"none"},svg.querySelector("defs"));
+  const tt=el("text",{"font-size":Math.max(13,rText*.16),"font-weight":700,"font-family":"Fredoka,Nunito,sans-serif",fill:"#8a5a12","letter-spacing":2},svg);
+  const tp=el("textPath",{href:"#"+pid,startOffset:"25%","text-anchor":"middle"},tt);tp.textContent="MENSCH ÄRGERE DICH NICHT";
+  if(S.die) dieFace(svg,0,0,Math.min(96,rText*1.05),S.die);
+  else el("text",{x:0,y:4,"text-anchor":"middle","dominant-baseline":"middle","font-size":56,"font-family":"Fredoka,Nunito,sans-serif","font-weight":700,fill:"#8a5a12"},svg).textContent="🎲";
+  // Figuren (von oben nach unten zeichnen, damit sie sich richtig überlappen)
   const movable={}; if(myTurn()&&G.rolled) movesFor(S,S.cur,S.die).forEach(m=>movable[m.k]=m);
-  S.order.forEach((c,i)=>{
-    S.pieces[c].forEach((p,k)=>{
-      const [x,y]=p===-1?g.home(i,k):p<S.N?g.track(trackOf(S,i,p)):g.goal(i,p-S.N);
-      const grp=el("g",{},svg); const m=(i===S.cur&&movable[k])?movable[k]:null;
-      if(m){el("circle",{cx:x,cy:y,r:fr*1.25,fill:"none",stroke:"var(--ink)","stroke-width":5,class:"pulse"},grp);grp.style.cursor="pointer";grp.addEventListener("click",()=>doMove(m))}
-      el("circle",{cx:x,cy:y,r:fr*0.82,fill:COLORS[c][1],stroke:"#fff","stroke-width":3},grp);
-      const n=el("text",{x:x,y:y+1,"text-anchor":"middle","dominant-baseline":"middle","font-size":fr*0.95,"font-weight":800,fill:"#fff","pointer-events":"none"},grp);n.textContent=k+1;
-    });
+  const list=[];
+  S.order.forEach((c,i)=>S.pieces[c].forEach((p,k)=>{
+    const [x,y]=p===-1?g.home(i,k):p<S.N?g.track(trackOf(S,i,p)):g.goal(i,p-S.N);
+    list.push({c,i,k,x,y,m:(i===S.cur&&movable[k])?movable[k]:null});
+  }));
+  list.sort((a,b)=>a.y-b.y);
+  const s=fr*1.02;
+  list.forEach(o=>{
+    const grp=el("g",{transform:`translate(${o.x},${o.y+s*.55})`},svg);
+    if(o.m){
+      el("ellipse",{cx:0,cy:0,rx:fr*1.3,ry:fr*.55,fill:"none",stroke:"#ffd54f","stroke-width":6,class:"glow"},grp);
+      el("circle",{cx:0,cy:-s*.8,r:fr*1.8,fill:"transparent"},grp);
+      grp.style.cursor="pointer";grp.addEventListener("click",()=>doMove(o.m));
+    }
+    const inner=el("g",{class:o.m?"hop":""},grp);
+    pawnShape(inner,o.c,s);
+    el("text",{x:0,y:-s*.55,"text-anchor":"middle","dominant-baseline":"middle","font-size":s*.62,"font-weight":800,fill:"#fff","pointer-events":"none",stroke:"rgba(0,0,0,.35)","stroke-width":s*.08,"paint-order":"stroke"},inner).textContent=o.k+1;
   });
 }
-
-/* ---------- Anzeige ---------- */
+function miniPawn(c){
+  const svg=document.createElementNS(SVGNS,"svg");svg.setAttribute("viewBox","-12 -26 24 30");
+  pawnShape(svg,c,10);return svg;
+}
+function setDie(v){
+  const d=$("die");d.textContent="";
+  const on={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v]||[];
+  for(let j=0;j<9;j++){const i=document.createElement("i");if(on.includes(j))i.className="on";d.appendChild(i)}
+}
+setDie(0);
+// Gemeinsame Farbverläufe einmal global anlegen (nicht in versteckten Elementen, sonst greifen sie nicht)
+(function(){const s=document.createElementNS(SVGNS,"svg");s.setAttribute("aria-hidden","true");
+  s.style.cssText="position:absolute;width:0;height:0;overflow:hidden";document.body.prepend(s);defs(s,COLORS.map((_,i)=>i))})();
 
 /* ---------- Anzeige ---------- */
 function render(){
@@ -249,12 +332,11 @@ function render(){
   if(inLobby){
     const box=$("seats"); box.textContent=""; const mine=mySeat();
     COLORS.forEach(([nm,col],c)=>{
-      const s=seats[c], b=document.createElement("button"); b.className="seat"+(mine===c?" mine":"");
-      const dot=document.createElement("i");dot.className="dot";dot.style.background=col;
+      const s=seats[c], b=document.createElement("button"); b.className="seat card"+(mine===c?" mine":"");
       const tx=document.createElement("div");tx.className="txt";
       const bb=document.createElement("b");bb.textContent=nm;
       const sp=document.createElement("span");sp.textContent=s?(s.name||"Spieler")+(s.me?" (du)":""):"frei";
-      tx.append(bb,sp);b.append(dot,tx);
+      tx.append(bb,sp);b.append(miniPawn(c),tx);
       b.disabled=!!(s&&!s.me)||busy; b.onclick=()=>tapSeat(c); box.appendChild(b);
     });
     const n=Object.keys(seats).length;
@@ -265,13 +347,16 @@ function render(){
   }
   if(!busy) setMsg(G.msg||"");
   drawBoard();
-  const d=$("die"); d.textContent=G.die?PIPS[G.die]:"–";
+  const d=$("die");
   const dieKey=G.msg+"|"+G.die;
-  if(dieKey!==lastDieSeq&&lastDieSeq!==-1&&G.die){d.classList.remove("roll");void d.offsetWidth;d.classList.add("roll")}
+  if(dieKey!==lastDieSeq&&lastDieSeq!==-1&&G.die){
+    let n=0;const iv=setInterval(()=>{setDie(1+Math.floor(Math.random()*6));if(++n>5){clearInterval(iv);setDie(G.die)}},70);
+    d.classList.remove("roll");void d.offsetWidth;d.classList.add("roll");
+  } else setDie(G.die);
   lastDieSeq=dieKey;
   const mt=myTurn();
   $("rollBtn").disabled=!mt||G.rolled||busy;
-  $("rollBtn").textContent=G.phase==="end"?"Spiel vorbei":mt?(G.rolled?"Figur wählen":"Würfeln"):(G.names[G.order[G.cur]]+" ist dran");
+  $("rollBtn").textContent=G.phase==="end"?"Spiel vorbei 🏆":mt?(G.rolled?"Figur wählen":"🎲 Würfeln"):(G.names[G.order[G.cur]]+" ist dran");
   const mv=$("moves"); mv.textContent="";
   if(mt&&G.rolled){
     movesFor(G,G.cur,G.die).forEach(m=>{
@@ -283,10 +368,9 @@ function render(){
   const pl=$("players"); pl.textContent="";
   G.order.forEach((c,i)=>{
     const ch=document.createElement("div");ch.className="chip"+(G.phase==="play"&&i===G.cur?" cur":"");
-    const dot=document.createElement("i");dot.style.background=COLORS[c][1];
     const r=G.winners.indexOf(c), home=G.pieces[c].filter(p=>p>=G.N).length;
-    const t=document.createElement("span");t.textContent=(G.names[c]||COLORS[c][0])+(G.mine[c]?" (du)":"")+(r>=0?" · Platz "+(r+1):" · "+home+"/4 im Ziel");
-    ch.append(dot,t);pl.appendChild(ch);
+    const t=document.createElement("span");t.textContent=(G.names[c]||COLORS[c][0])+(G.mine[c]?" (du)":"")+(r>=0?" · "+(r===0?"🏆 ":"")+"Platz "+(r+1):" · "+home+"/4 im Ziel");
+    ch.append(miniPawn(c),t);pl.appendChild(ch);
   });
 }
 init();
