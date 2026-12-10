@@ -26,16 +26,25 @@ function occ(S, t) {
   }
   return null;
 }
-function movesFor(S, i, d) {
-  const c = S.order[i], P = S.pieces[c], N = S.N, out = [], ms = [];
+function stepMoves(S, i, d) {
+  const c = S.order[i], P = S.pieces[c], N = S.N, ms = [];
   P.forEach((p, k) => {
-    if (p === -1) { if (d === 6) { const o = occ(S, trackOf(S, i, 0)); if (!o || o.c !== c) out.push({ k, to: 0, out: true }); } return; }
+    if (p === -1) return;
     const np = p + d; if (np > N + 3) return;
-    if (np >= N) { for (let q = Math.max(p + 1, N); q <= np; q++) if (P.includes(q)) return; ms.push({ k, to: np }); return; }
+    if (np >= N) { for (let q = Math.max(p + 1, N); q <= np; q++) if (P.includes(q)) return; ms.push({ k, to: np, s: d }); return; }
     const o = occ(S, trackOf(S, i, np)); if (o && o.c === c) return;
-    ms.push({ k, to: np, hit: o ? o.c : null });
+    ms.push({ k, to: np, s: d, hit: o ? o.c : null });
   });
-  return out.length ? out : ms; // Rauskommen ist Pflicht
+  return ms;
+}
+function movesFor(S, i, d1, d2) {
+  const c = S.order[i], P = S.pieces[c], out = [];
+  if (d1 === 6 || d2 === 6) P.forEach((p, k) => { if (p === -1) { const o = occ(S, trackOf(S, i, 0)); if (!o || o.c !== c) out.push({ k, to: 0, out: true, s: 0, hit: o ? o.c : null }); } });
+  if (out.length) return out; // Mit einer 6 ist Rausbringen Pflicht
+  const ms = stepMoves(S, i, d1 + d2); if (ms.length) return ms;
+  // Geht mit der Summe nichts, darf mit einem einzelnen Würfel gezogen werden
+  const single = stepMoves(S, i, Math.max(d1, d2)); if (d1 !== d2) single.push(...stepMoves(S, i, Math.min(d1, d2)));
+  return single;
 }
 function nextTurn(S) {
   S.rolled = false; S.tries = 0;
@@ -73,9 +82,9 @@ function act(room, pid, a) {
       const order = Object.keys(room.seats).map(Number).sort((x, y) => x - y);
       if (order.length < 2) return "Mindestens 2 Spieler nötig";
       if (!order.some(c => room.seats[c].pid === pid)) return "Nur Mitspieler können starten";
-      const n = order.length, L = Math.max(9, Math.ceil(56 / n)), N = n * L, pieces = {}, names = {}, pids = {};
+      const n = order.length, L = 2 * Math.min(7, Math.max(3, Math.round((56 / n - 2) / 2))) + 2, N = n * L, pieces = {}, names = {}, pids = {};
       order.forEach(c => { pieces[c] = [-1, -1, -1, -1]; names[c] = room.seats[c].name; pids[c] = room.seats[c].pid; });
-      room.game = { phase: "play", order, n, L, N, pieces, names, pids, cur: 0, die: 0, rolled: false, tries: 0, winners: [],
+      room.game = { phase: "play", order, n, L, N, pieces, names, pids, cur: 0, die: 0, dice: [6, 6], rolls: 0, rolled: false, tries: 0, winners: [],
         msg: "Los geht's! " + names[order[0]] + " (" + COLOR_NAMES[order[0]] + ") beginnt." };
       return null;
     }
@@ -84,15 +93,16 @@ function act(room, pid, a) {
       const i = S.cur, c = S.order[i], nm = S.names[c];
       if (S.pids[c] !== pid) return "Du bist nicht dran";
       if (S.rolled) return "Erst eine Figur ziehen";
-      const d = 1 + Math.floor(Math.random() * 6); S.die = d;
-      const ms = movesFor(S, i, d);
-      if (ms.length) { S.rolled = true; S.msg = nm + " hat eine " + d + " gewürfelt – Figur wählen."; }
-      else if (d === 6) { S.msg = nm + ": 6, aber kein Zug möglich. Nochmal würfeln!"; }
+      const d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6);
+      S.dice = [d1, d2]; S.die = d1 + d2; S.rolls = (S.rolls || 0) + 1;
+      const ms = movesFor(S, i, d1, d2), t = nm + " würfelt " + d1 + " + " + d2;
+      if (ms.length) { S.rolled = true; S.msg = t + (ms[0].out ? " – eine 6! Figur rausbringen." : (ms[0].s === S.die ? " = " + S.die + ". Figur wählen." : " – mit der Summe geht nichts, ein einzelner Würfel zählt.")); }
+      else if (d1 === d2) { S.msg = t + ": Pasch, aber kein Zug möglich. Nochmal würfeln!"; }
       else {
         const three = !S.pieces[c].some(p => p >= 0 && p < S.N);
         S.tries = (S.tries || 0) + 1;
-        if (three && S.tries < 3) { const r = 3 - S.tries; S.msg = nm + ": " + d + " – noch " + r + (r > 1 ? " Versuche" : " Versuch") + " für eine 6."; }
-        else { S.msg = nm + ": " + d + " – kein Zug möglich."; nextTurn(S); S.msg += " Jetzt ist " + S.names[S.order[S.cur]] + " dran."; }
+        if (three && S.tries < 3) { const r = 3 - S.tries; S.msg = t + " – noch " + r + (r > 1 ? " Versuche" : " Versuch") + " für eine 6."; }
+        else { S.msg = t + " – kein Zug möglich."; nextTurn(S); S.msg += " Jetzt ist " + S.names[S.order[S.cur]] + " dran."; }
       }
       return null;
     }
@@ -101,7 +111,7 @@ function act(room, pid, a) {
       const i = S.cur, c = S.order[i], nm = S.names[c];
       if (S.pids[c] !== pid) return "Du bist nicht dran";
       if (!S.rolled) return "Erst würfeln";
-      const m = movesFor(S, i, S.die).find(x => x.k === Number(a.k));
+      const all = movesFor(S, i, S.dice[0], S.dice[1]).filter(x => x.k === Number(a.k)); const m = all.find(x => x.s === Number(a.s)) || all[0];
       if (!m) return "Dieser Zug geht nicht";
       let msg = nm + (m.out ? " bringt eine Figur raus." : " zieht Figur " + (m.k + 1) + ".");
       if (m.to < S.N) { const o = occ(S, trackOf(S, i, m.to)); if (o && o.c !== c) { S.pieces[o.c][o.k] = -1; msg += " " + S.names[o.c] + " wurde rausgeworfen! 😈"; } }
@@ -109,7 +119,7 @@ function act(room, pid, a) {
       if (S.pieces[c].every(p => p >= S.N) && !S.winners.includes(c)) { S.winners.push(c); msg += " 🎉 " + nm + " ist komplett im Ziel – Platz " + S.winners.length + "!"; }
       const rest = S.order.filter(x => !S.winners.includes(x));
       if (rest.length <= 1) { if (rest.length) S.winners.push(rest[0]); S.phase = "end"; S.rolled = false; msg += " Spiel vorbei! Gewonnen hat " + S.names[S.winners[0]] + "."; }
-      else if (S.die === 6 && !S.winners.includes(c)) { S.rolled = false; S.tries = 0; msg += " Bei einer 6 darf " + nm + " nochmal würfeln."; }
+      else if ((S.dice[0] === S.dice[1] || m.out) && !S.winners.includes(c)) { S.rolled = false; S.tries = 0; msg += " " + nm + " darf nochmal würfeln" + (m.out ? "." : " (Pasch)."); }
       else { nextTurn(S); msg += " " + S.names[S.order[S.cur]] + " ist dran."; }
       S.msg = msg;
       return null;
