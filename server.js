@@ -73,7 +73,7 @@ function act(room, pid, a) {
       const order = Object.keys(room.seats).map(Number).sort((x, y) => x - y);
       if (order.length < 2) return "Mindestens 2 Spieler nötig";
       if (!order.some(c => room.seats[c].pid === pid)) return "Nur Mitspieler können starten";
-      const n = order.length, L = n <= 4 ? 10 : n <= 6 ? 8 : 7, N = n * L, pieces = {}, names = {}, pids = {};
+      const n = order.length, L = Math.max(9, Math.ceil(56 / n)), N = n * L, pieces = {}, names = {}, pids = {};
       order.forEach(c => { pieces[c] = [-1, -1, -1, -1]; names[c] = room.seats[c].name; pids[c] = room.seats[c].pid; });
       room.game = { phase: "play", order, n, L, N, pieces, names, pids, cur: 0, die: 0, rolled: false, tries: 0, winners: [],
         msg: "Los geht's! " + names[order[0]] + " (" + COLOR_NAMES[order[0]] + ") beginnt." };

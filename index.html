@@ -230,14 +230,14 @@ function defs(svg,cols){
   el("feDropShadow",{dx:0,dy:2,stdDeviation:2,"flood-color":"#000","flood-opacity":.3},sh);
 }
 function geo(S){
-  const R=370, fr=Math.min(19,Math.PI*R/S.N*0.74);
+  const R=370, fr=Math.min(19,Math.PI*R/S.N*0.8);
   const ang=t=>-Math.PI/2+2*Math.PI*t/S.N;
   const pol=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
   return {R,fr,ang,pol,
     track:t=>pol(R,ang(t)),
     goal:(i,q)=>{const a=ang(i*S.L-0.5);return pol(R-fr*2.6*(q+1)-8,a)},
-    homeC:i=>pol(R+fr*3.5,ang(i*S.L+Math.min(2.2,S.L/3))),
-    home:(i,k)=>{const a=ang(i*S.L+Math.min(2.2,S.L/3)),[cx,cy]=pol(R+fr*3.5,a),s=fr*1.25;
+    homeC:i=>pol(R+fr*4.1,ang(i*S.L+Math.min(2.2,S.L/3))),
+    home:(i,k)=>{const a=ang(i*S.L+Math.min(2.2,S.L/3)),[cx,cy]=pol(R+fr*4.1,a),s=fr*1.25;
       const ox=[-1,1,-1,1][k]*s, oy=[-1,-1,1,1][k]*s;
       const ca=Math.cos(a),sa=Math.sin(a);return [cx+ox*ca-oy*sa,cy+ox*sa+oy*ca]},
     label:i=>pol(R-fr*2.6*5-30,ang(i*S.L-0.5))
@@ -259,7 +259,7 @@ function drawBoard(){
   el("rect",{x:-488,y:-488,width:976,height:976,rx:28,fill:"none",stroke:"#b8892f","stroke-width":4,"stroke-opacity":.5},svg);
   // Heimfelder-Plaketten
   S.order.forEach((c,i)=>{const [x,y]=g.homeC(i);
-    el("circle",{cx:x,cy:y,r:fr*2.75,fill:shade(COLORS[c][1],.55),stroke:COLORS[c][1],"stroke-width":4,filter:"url(#soft)"},svg)});
+    el("circle",{cx:x,cy:y,r:fr*2.6,fill:shade(COLORS[c][1],.55),stroke:COLORS[c][1],"stroke-width":4,filter:"url(#soft)"},svg)});
   // Verbindungslinie der Laufbahn
   el("circle",{cx:0,cy:0,r:g.R,fill:"none",stroke:"#3b2a1a","stroke-width":Math.max(3,fr*.18)},svg);
   // Zielwege
@@ -276,7 +276,7 @@ function drawBoard(){
     for(let q=0;q<4;q++){const [x,y]=g.goal(i,q);el("circle",{cx:x,cy:y,r:fr,fill:shade(col,.45),stroke:shade(col,-.3),"stroke-width":2.5,filter:"url(#soft)"},svg)}
     for(let k=0;k<4;k++){const [x,y]=g.home(i,k);el("circle",{cx:x,cy:y,r:fr*.9,fill:"#fffaf0",stroke:shade(col,-.3),"stroke-width":2.5},svg)}
     // Name am Heimfeld
-    const [hx,hy]=g.homeC(i); const nt=el("text",{x:hx,y:hy+fr*2.75+Math.max(13,fr*.9),"text-anchor":"middle","dominant-baseline":"middle","font-size":Math.max(14,Math.min(22,fr*1.1)),"font-weight":700,"font-family":"Fredoka,Nunito,sans-serif",fill:shade(col,-.4),stroke:"#fff3c4","stroke-width":4,"paint-order":"stroke"},svg);
+    const [hx,hy]=g.homeC(i); const nt=el("text",{x:hx,y:hy+fr*2.6+Math.max(13,fr*.9),"text-anchor":"middle","dominant-baseline":"middle","font-size":Math.max(14,Math.min(22,fr*1.1)),"font-weight":700,"font-family":"Fredoka,Nunito,sans-serif",fill:shade(col,-.4),stroke:"#fff3c4","stroke-width":4,"paint-order":"stroke"},svg);
     nt.textContent=(S.names[c]||"").slice(0,9);
   });
   // Mitte: Schriftzug im Kreis + Würfel
