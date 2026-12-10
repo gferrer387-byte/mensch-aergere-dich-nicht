@@ -100,7 +100,6 @@ header small{display:block;color:var(--mut);font-weight:400;font-size:13px}
   <div id="moves"></div>
   <div class="players" id="players"></div>
   <div class="tools">
-    <button id="skipBtn">Spieler überspringen</button>
     <button id="resetBtn">Neues Spiel</button>
   </div>
 </section>
@@ -188,7 +187,6 @@ function armed(btn,label,armLabel,fn){
     t=setTimeout(()=>{btn.classList.remove("arm");btn.textContent=label},3500);
   };
 }
-armed($("skipBtn"),"Spieler überspringen","Wirklich überspringen?",()=>send({type:"skip"}));
 armed($("resetBtn"),"Neues Spiel","Wirklich neu starten?",()=>send({type:"reset"}));
 
 /* ---------- Brett ---------- */

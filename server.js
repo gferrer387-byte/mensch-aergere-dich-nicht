@@ -114,13 +114,6 @@ function act(room, pid, a) {
       S.msg = msg;
       return null;
     }
-    case "skip": {
-      if (!S || S.phase !== "play") return "Kein Spiel aktiv";
-      if (!Object.values(S.pids).includes(pid)) return "Nur Mitspieler können überspringen";
-      const c = S.order[S.cur]; nextTurn(S);
-      S.msg = S.names[c] + " wurde übersprungen. " + S.names[S.order[S.cur]] + " ist dran.";
-      return null;
-    }
     case "reset": {
       const isPlayer = Object.values(room.seats).some(s => s.pid === pid);
       if (!isPlayer) return "Nur Mitspieler können neu starten";
