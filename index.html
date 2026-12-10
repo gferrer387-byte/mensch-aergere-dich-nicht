@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mensch ärgere dich nicht – bis 10 Spieler</title>
+<style>
+:root{--bg:#f4efe6;--card:#fffaf2;--ink:#2b2420;--mut:#7a6f66;--line:#d9cfc2;--field:#fffdf8;--acc:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1916;--card:#26221e;--ink:#f3ede4;--mut:#a89d92;--line:#4a423a;--field:#332e29;--acc:#e5604f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--ink);color:var(--bg);font-weight:650}
+button:disabled{opacity:.35;cursor:default}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+header h1{font-size:20px;margin:0;line-height:1.15;flex:1}
+header small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.logo{width:38px;height:38px;flex:none}
+#msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;min-height:44px}
+</style>
+<header>
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="7" r="4" fill="#e53935"/><circle cx="33" cy="20" r="4" fill="#1e88e5"/><circle cx="20" cy="33" r="4" fill="#fdd835"/><circle cx="7" cy="20" r="4" fill="#43a047"/></svg>
+  <h1>Mensch ärgere dich nicht<small>2 bis 10 Spieler · ein Link für alle</small></h1>
+</header>
+<div id="msg">Spiel wird geladen …</div>
+
+<style>
+#lobby{display:none}
+.namebox{display:flex;gap:8px;margin-bottom:12px}
+.namebox input{flex:1;min-width:0;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media(min-width:560px){.seats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.seat{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--card);border:2px solid var(--line);color:var(--ink);text-align:left;font-weight:500;min-height:56px}
+.seat .dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.seat b{display:block;font-size:14px}
+.seat span{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.seat .txt{min-width:0}
+.seat.mine{border-color:var(--ink)}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 14px}
+#startBtn{width:100%;padding:16px;font-size:18px;background:var(--acc);color:#fff}
+</style>
+<style>
+#home{display:none;text-align:center;padding:20px 0}
+#home p{color:var(--mut)}
+#newBtn{width:100%;padding:18px;font-size:19px;background:var(--acc);color:#fff;margin-top:8px}
+.share{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.share code{display:block;font-size:13px;word-break:break-all;margin:4px 0 10px;color:var(--mut)}
+.share .row{display:flex;gap:8px}
+.share .row>*{flex:1;text-align:center;text-decoration:none;border-radius:12px;padding:12px;font-weight:650}
+.wa{background:#25d366;color:#fff}
+#copyBtn{background:var(--ink);color:var(--bg)}
+</style>
+<section id="home">
+  <p>Erstelle ein Spiel und schick den Link per WhatsApp an alle, die mitspielen sollen. Bis zu 10 Spieler, jeder mit eigener Farbe.</p>
+  <button id="newBtn">Neues Spiel erstellen</button>
+</section>
+<section id="lobby">
+  <div class="share"><b>Link für deine Mitspieler</b><code id="shareUrl"></code>
+    <div class="row"><a class="wa" id="waBtn" href="#" target="_blank" rel="noopener">Per WhatsApp schicken</a><button id="copyBtn">Link kopieren</button></div></div>
+  <div class="namebox"><input id="nameIn" maxlength="16" placeholder="Dein Name" autocomplete="off"></div>
+  <p class="hint">Jeder gibt seinen Namen ein und tippt auf eine freie Farbe. Nochmal auf die eigene Farbe tippen heißt: wieder austreten.</p>
+  <div class="seats" id="seats"></div>
+  <button id="startBtn" disabled>Spiel starten</button>
+  <p class="hint" id="startHint"></p>
+</section>
+
+<style>
+#game{display:none}
+#board{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;touch-action:manipulation}
+.controls{display:flex;gap:10px;align-items:stretch;margin:12px 0}
+#rollBtn{flex:1;padding:16px;font-size:19px;background:var(--acc);color:#fff}
+.die{width:60px;height:60px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-size:30px;font-weight:800;flex:none}
+.die.roll{animation:shake .45s}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.08)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+#moves{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#moves button{flex:1 1 140px;background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.players{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.chip i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.chip.cur{border:2px solid var(--ink);font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500;padding:9px 12px;font-size:14px}
+.tools button.arm{color:#fff;background:var(--acc);border-color:var(--acc)}
+.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{stroke-width:9;opacity:.55}}
+</style>
+<section id="game">
+  <svg id="board" viewBox="-500 -500 1000 1000" role="img" aria-label="Spielbrett"></svg>
+  <div class="controls">
+    <div class="die" id="die">–</div>
+    <button id="rollBtn" disabled>Würfeln</button>
+  </div>
+  <div id="moves"></div>
+  <div class="players" id="players"></div>
+  <div class="tools">
+    <button id="skipBtn">Spieler überspringen</button>
+    <button id="resetBtn">Neues Spiel</button>
+  </div>
+</section>
+
+</div>
+<script>
+const COLORS=[["Rot","#e53935"],["Blau","#1e88e5"],["Gelb","#fbc02d"],["Grün","#43a047"],["Orange","#fb8c00"],["Lila","#8e24aa"],["Pink","#ec407a"],["Türkis","#00acc1"],["Braun","#795548"],["Schwarz","#37474f"]];
+const PIPS=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+const $=id=>document.getElementById(id);
+const SVGNS="http://www.w3.org/2000/svg";
+let me=null, seats={}, G=null, loaded=false, busy=false, lastSeq=-1, lastDieSeq=-1;
+const ROOM=(new URLSearchParams(location.search).get("r")||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,12);
+
+function rid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function recall(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function setMsg(t){$("msg").textContent=t}
+function myName(){return ($("nameIn").value||"").trim().slice(0,16)}
+
+me=recall("madn-id"); if(!me){me=rid();store("madn-id",me)}
+$("nameIn").value=recall("madn-name")||"";
+$("nameIn").addEventListener("input",()=>store("madn-name",myName()));
+$("nameIn").addEventListener("change",()=>{if(mySeat()!=null&&myName())send({type:"rename",name:myName()})});
+
+async function send(a){
+  busy=true;render();
+  try{
+    const r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({room:ROOM,pid:me},a))});
+    const j=await r.json(); if(!j.ok&&j.error) setMsg(j.error);
+  }catch(e){setMsg("Keine Verbindung zum Server – bitte kurz warten und nochmal tippen.")}
+  busy=false;render();
+}
+
+function init(){
+  if(!ROOM){$("home").style.display="block";setMsg("Willkommen! Erstelle ein neues Spiel.");return}
+  const url=location.origin+location.pathname+"?r="+ROOM;
+  $("shareUrl").textContent=url;
+  $("waBtn").href="https://wa.me/?text="+encodeURIComponent("Komm, wir spielen Mensch ärgere dich nicht! 🎲 "+url);
+  $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("copyBtn").textContent="Kopiert ✓"}catch(e){$("copyBtn").textContent="Bitte manuell kopieren"}setTimeout(()=>$("copyBtn").textContent="Link kopieren",2000)};
+  const timer=setTimeout(()=>{if(!loaded)setMsg("Server wacht gerade auf … das kann beim ersten Öffnen bis zu einer Minute dauern.")},5000);
+  const es=new EventSource("/events?r="+ROOM+"&pid="+encodeURIComponent(me));
+  es.onmessage=e=>{loaded=true;clearTimeout(timer);const d=JSON.parse(e.data);seats=d.seats;G=d.game;lastSeq=d.seq;render()};
+  es.onerror=()=>{if(loaded)setMsg("Verbindung unterbrochen – verbinde neu …")};
+}
+$("newBtn").onclick=()=>{const c=Math.random().toString(36).slice(2,8);location.href=location.pathname+"?r="+c};
+
+function mySeat(){for(const c in seats) if(seats[c].me) return +c; return null}
+
+/* ---------- Lobby ---------- */
+function tapSeat(c){
+  if(seats[c]&&!seats[c].me) return;
+  if(!myName()){setMsg("Bitte gib zuerst oben deinen Namen ein.");$("nameIn").focus();return}
+  if(mySeat()===c) send({type:"leave"}); else send({type:"join",color:c,name:myName()});
+}
+$("startBtn").onclick=()=>send({type:"start"});
+
+/* ---------- Regeln (nur zur Anzeige, der Server prüft alles) ---------- */
+function trackOf(S,i,p){return (i*S.L+p)%S.N}
+function occ(S,t){
+  for(let i=0;i<S.order.length;i++){const c=S.order[i],P=S.pieces[c];
+    for(let k=0;k<4;k++){const p=P[k]; if(p>=0&&p<S.N&&trackOf(S,i,p)===t) return {c,k,i}}}
+  return null;
+}
+function movesFor(S,i,d){
+  const c=S.order[i],P=S.pieces[c],N=S.N,out=[],ms=[];
+  P.forEach((p,k)=>{
+    if(p===-1){ if(d===6){const o=occ(S,trackOf(S,i,0)); if(!o||o.c!==c) out.push({k,to:0,out:true})} return }
+    const np=p+d; if(np>N+3) return;
+    if(np>=N){ for(let q=Math.max(p+1,N);q<=np;q++) if(P.includes(q)) return; ms.push({k,to:np}); return }
+    const o=occ(S,trackOf(S,i,np)); if(o&&o.c===c) return;
+    ms.push({k,to:np,hit:o?o.c:null});
+  });
+  return out.length?out:ms;
+}
+function myTurn(){return G&&G.phase==="play"&&G.mine[G.order[G.cur]]}
+$("rollBtn").onclick=()=>{if(myTurn()&&!G.rolled&&!busy)send({type:"roll"})};
+function doMove(m){if(myTurn()&&G.rolled&&!busy)send({type:"move",k:m.k})}
+
+/* Zwei-Tipp-Bestätigung */
+function armed(btn,label,armLabel,fn){
+  let t=null;
+  btn.onclick=()=>{
+    if(btn.classList.contains("arm")){clearTimeout(t);btn.classList.remove("arm");btn.textContent=label;fn();return}
+    btn.classList.add("arm");btn.textContent=armLabel;
+    t=setTimeout(()=>{btn.classList.remove("arm");btn.textContent=label},3500);
+  };
+}
+armed($("skipBtn"),"Spieler überspringen","Wirklich überspringen?",()=>send({type:"skip"}));
+armed($("resetBtn"),"Neues Spiel","Wirklich neu starten?",()=>send({type:"reset"}));
+
+/* ---------- Brett ---------- */
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);if(parent)parent.appendChild(e);return e}
+function geo(S){
+  const R=370, fr=Math.min(19,Math.PI*R/S.N*0.78);
+  const ang=t=>-Math.PI/2+2*Math.PI*t/S.N;
+  const pol=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
+  return {R,fr,
+    track:t=>pol(R,ang(t)),
+    goal:(i,q)=>{const a=ang(i*S.L-0.5);return pol(R-fr*2.6*(q+1)-8,a)},
+    home:(i,k)=>{const a=ang(i*S.L+Math.min(2.2,S.L/3)),[cx,cy]=pol(R+fr*3.4,a),s=fr*1.25;
+      const ox=[-1,1,-1,1][k]*s, oy=[-1,-1,1,1][k]*s;
+      const ca=Math.cos(a),sa=Math.sin(a);return [cx+ox*ca-oy*sa,cy+ox*sa+oy*ca]},
+    label:i=>pol(R-fr*2.6*5-30,ang(i*S.L-0.5))
+  };
+}
+function drawBoard(){
+  const svg=$("board"); svg.textContent="";
+  const S=G, g=geo(S), fr=g.fr;
+  el("circle",{cx:0,cy:0,r:g.R,fill:"none",stroke:"var(--line)","stroke-width":fr*0.5},svg);
+  // Felder
+  for(let t=0;t<S.N;t++){
+    const [x,y]=g.track(t); const i=Math.floor(t/S.L), isStart=t%S.L===0;
+    el("circle",{cx:x,cy:y,r:fr,fill:isStart?COLORS[S.order[i]][1]:"var(--field)",stroke:"var(--ink)","stroke-opacity":isStart?0:.35,"stroke-width":2},svg);
+  }
+  S.order.forEach((c,i)=>{
+    const col=COLORS[c][1];
+    for(let q=0;q<4;q++){const [x,y]=g.goal(i,q);el("circle",{cx:x,cy:y,r:fr,fill:col,"fill-opacity":.28,stroke:col,"stroke-width":2.5},svg)}
+    for(let k=0;k<4;k++){const [x,y]=g.home(i,k);el("circle",{cx:x,cy:y,r:fr,fill:col,"fill-opacity":.18,stroke:col,"stroke-width":2.5},svg)}
+    const [lx,ly]=g.label(i); const tx=el("text",{x:lx,y:ly,"text-anchor":"middle","dominant-baseline":"middle","font-size":Math.max(15,Math.min(24,fr*1.3)),"font-weight":700,fill:col},svg);
+    tx.textContent=(S.names[c]||"").slice(0,8);
+  });
+  // Mitte: Würfel
+  const curCol=S.phase==="play"?COLORS[S.order[S.cur]][1]:"var(--line)";
+  el("circle",{cx:0,cy:0,r:62,fill:"var(--field)",stroke:curCol,"stroke-width":10},svg);
+  const dt=el("text",{x:0,y:4,"text-anchor":"middle","dominant-baseline":"middle","font-size":64,"font-weight":800,fill:"var(--ink)"},svg);
+  dt.textContent=S.die||"?";
+  // Figuren
+  const movable={}; if(myTurn()&&G.rolled) movesFor(S,S.cur,S.die).forEach(m=>movable[m.k]=m);
+  S.order.forEach((c,i)=>{
+    S.pieces[c].forEach((p,k)=>{
+      const [x,y]=p===-1?g.home(i,k):p<S.N?g.track(trackOf(S,i,p)):g.goal(i,p-S.N);
+      const grp=el("g",{},svg); const m=(i===S.cur&&movable[k])?movable[k]:null;
+      if(m){el("circle",{cx:x,cy:y,r:fr*1.25,fill:"none",stroke:"var(--ink)","stroke-width":5,class:"pulse"},grp);grp.style.cursor="pointer";grp.addEventListener("click",()=>doMove(m))}
+      el("circle",{cx:x,cy:y,r:fr*0.82,fill:COLORS[c][1],stroke:"#fff","stroke-width":3},grp);
+      const n=el("text",{x:x,y:y+1,"text-anchor":"middle","dominant-baseline":"middle","font-size":fr*0.95,"font-weight":800,fill:"#fff","pointer-events":"none"},grp);n.textContent=k+1;
+    });
+  });
+}
+
+/* ---------- Anzeige ---------- */
+
+/* ---------- Anzeige ---------- */
+function render(){
+  if(!loaded) return;
+  const inLobby=!G;
+  $("lobby").style.display=inLobby?"block":"none";
+  $("game").style.display=inLobby?"none":"block";
+  if(inLobby){
+    const box=$("seats"); box.textContent=""; const mine=mySeat();
+    COLORS.forEach(([nm,col],c)=>{
+      const s=seats[c], b=document.createElement("button"); b.className="seat"+(mine===c?" mine":"");
+      const dot=document.createElement("i");dot.className="dot";dot.style.background=col;
+      const tx=document.createElement("div");tx.className="txt";
+      const bb=document.createElement("b");bb.textContent=nm;
+      const sp=document.createElement("span");sp.textContent=s?(s.name||"Spieler")+(s.me?" (du)":""):"frei";
+      tx.append(bb,sp);b.append(dot,tx);
+      b.disabled=!!(s&&!s.me)||busy; b.onclick=()=>tapSeat(c); box.appendChild(b);
+    });
+    const n=Object.keys(seats).length;
+    $("startBtn").disabled=n<2||mine==null||busy;
+    $("startHint").textContent=n<2?"Mindestens 2 Spieler nötig ("+n+" von 10 dabei).":n+" Spieler dabei. Jeder Mitspieler kann starten, sobald alle da sind.";
+    if(!busy) setMsg("Wähle deine Farbe. Bis zu 10 Spieler können mitmachen.");
+    return;
+  }
+  if(!busy) setMsg(G.msg||"");
+  drawBoard();
+  const d=$("die"); d.textContent=G.die?PIPS[G.die]:"–";
+  const dieKey=G.msg+"|"+G.die;
+  if(dieKey!==lastDieSeq&&lastDieSeq!==-1&&G.die){d.classList.remove("roll");void d.offsetWidth;d.classList.add("roll")}
+  lastDieSeq=dieKey;
+  const mt=myTurn();
+  $("rollBtn").disabled=!mt||G.rolled||busy;
+  $("rollBtn").textContent=G.phase==="end"?"Spiel vorbei":mt?(G.rolled?"Figur wählen":"Würfeln"):(G.names[G.order[G.cur]]+" ist dran");
+  const mv=$("moves"); mv.textContent="";
+  if(mt&&G.rolled){
+    movesFor(G,G.cur,G.die).forEach(m=>{
+      const b=document.createElement("button");
+      b.textContent=m.out?"Figur "+(m.k+1)+" rausbringen":m.to>=G.N?"Figur "+(m.k+1)+" ins Ziel":"Figur "+(m.k+1)+" ziehen"+(m.hit!=null?" (wirft "+G.names[m.hit]+")":"");
+      b.disabled=busy; b.onclick=()=>doMove(m); mv.appendChild(b);
+    });
+  }
+  const pl=$("players"); pl.textContent="";
+  G.order.forEach((c,i)=>{
+    const ch=document.createElement("div");ch.className="chip"+(G.phase==="play"&&i===G.cur?" cur":"");
+    const dot=document.createElement("i");dot.style.background=COLORS[c][1];
+    const r=G.winners.indexOf(c), home=G.pieces[c].filter(p=>p>=G.N).length;
+    const t=document.createElement("span");t.textContent=(G.names[c]||COLORS[c][0])+(G.mine[c]?" (du)":"")+(r>=0?" · Platz "+(r+1):" · "+home+"/4 im Ziel");
+    ch.append(dot,t);pl.appendChild(ch);
+  });
+}
+init();
+</script>
+</body>
+</html>
